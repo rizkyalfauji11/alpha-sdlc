@@ -131,8 +131,8 @@ changes beyond the clone: `Development waits for this machine: approve make -C .
 seed the test accounts, then Continue`, `Development waits for the feature's backend: approve
 ../<repo>/<script> restart, which stops the server on :8080 from the main checkout and starts the
 feature's, then Continue`. The member confirms them on the platform; the
-next session starts with them allowed and **runs them first**, before the halted stage, and checks
-the cause is gone. Only what no command can supply — a credential, a design, an account on
+next session starts with them allowed, checks the cause first — gone, it carries on without them —
+and otherwise **runs them first**, before the halted stage, and checks the cause is gone. Only what no command can supply — a credential, a design, an account on
 another system, a physical device — is asked of the member in plain words, with `commands`
 empty. The cases: a refusal; a command no list holds; a machine a command fixes; an answer that
 waits outside the run — *I'll take it back to grooming*, *I'll fix the tooling on this machine*;

@@ -170,7 +170,10 @@ Setup's and development's rules hold: evidence on every question, a way out that
   question on its row: the Open Decision's options, its ★ recommended, and *I'll take it back to
   grooming* (requires a reason, ends the session on a halt); a project-wide class with a found
   sibling site in another feature — *fix it here and recommend the class audit* ★, the audit run by
-  `do-issue-grooming` from a terminal; tooling to install — *go ahead* ★ or *not now*.
+  `do-issue-grooming` from a terminal; tooling to install — *go ahead* ★ or *not now*. That answer
+  writes `class audit recommended — <one plain sentence of the class>` after the state in the bug's
+  *Bugs found* Status cell, kept when the state becomes `fixed`: `check-feature-done.js --result`
+  reads it into `testingResult.classAudits`.
 - **The fix review's** needs-eyes and judgment findings are each a question on its row, which blocks
   its close: `title` `Finding <n> · <what it found>`, its options the resolutions with the ★.
 

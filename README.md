@@ -832,6 +832,16 @@ session that starts on a halt with approved commands runs them first and checks 
 instead of sending the same halt back. Setup decides `bootstrapCommands` at its own gate
 (`skills/do-grooming/run-halt.md` → *A machine that cannot build*).
 
+From 0.59.0 a session that starts on a halt with `commands` checks the cause first: lifted another
+way — a member's terminal, another run — the halt is lifted and its commands are not run, so a
+command the platform never approved cannot hold a machine that is already ready.
+
+From 0.59.0 `testingResult` lists the class audits the fixes recommended: `classAudits`, one `{
+bug, summary }` per *Bugs found* row whose Status holds `class audit recommended — <sentence>`,
+written when a fixing run's *fix it here and recommend the class audit* is answered and read by
+`check-feature-done.js --result`, never by hand — so the platform's finish card names each audit
+for `do-issue-grooming` (`skills/do-testing/testing-run-schema.md` → *The end*).
+
 ## Roadmap
 
 A stand-alone regression/QA track that black-box tests the built app, then deployment and

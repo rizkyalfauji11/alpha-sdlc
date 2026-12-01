@@ -131,8 +131,9 @@ function machine(name, { withKit = true, withFraud = false, bootstrap } = {}) {
     /Every clone the CI config makes beside the repository is named, not only those printed/.test(halt), 'run-halt.md');
   report('halt', 'only a password or an account is the member\'s; never "by hand"',
     /Only a step that needs a password \(`sudo`\) or a person's account is asked of the member/.test(halt) && /never says \*by hand\*/.test(halt), 'run-halt.md');
-  report('halt', 'a session starting on a halt with commands runs them first, then checks the cause, instead of re-sending the halt',
-    /A halt with `commands` runs them first, in order/.test(halt) && /checks its cause again/.test(halt), 'run-halt.md → A session that starts on a halt');
+  report('halt', 'a session starting on a halt with commands checks the cause first: gone, it lifts without running them',
+    /A halt with `commands` checks its cause first/.test(halt) && /the halt is lifted \(step 4\) and its commands are not run/.test(halt) &&
+    /Still there, it runs them, in order/.test(halt) && /then checks the cause again/.test(halt), 'run-halt.md → A session that starts on a halt');
   report('halt', "development's A halt points a build that lacks a local package at the section",
     /a build that lacks a local package, an artifact not in git or a toolchain is `\.\.\/do-grooming\/run-halt\.md` → \*A machine that cannot build\*/.test(guide), 'development-run-schema.md → A halt');
   report('setup', 'setup decides bootstrap-commands at its own gate, recorded with its date, allowing nothing by itself',

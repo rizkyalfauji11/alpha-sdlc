@@ -9,7 +9,7 @@ never reads it. Each guide names its own cases; this file says what they share.
 - **When a session halts** — `halted`, `RunHalt`, `commands`, a platform TRD behind its hub
 - **A machine that cannot build** — `check-local-deps.js`, `bootstrapCommands`
 - **The ledger keeps it**
-- **A session that starts on a halt** — approved commands run first
+- **A session that starts on a halt** — the cause checked first, then approved commands
 
 ## When a session halts
 
@@ -54,7 +54,8 @@ never handed a chore a command does, even one this session's tools refuse: that 
 `Development waits for its commands: approve docker exec on the platform, or run
 /alpha-sdlc:do-project-setup refresh to record it, then Continue`, `Development waits for this
 machine: approve make -C ../<repo> dev-seed to seed the test accounts, then Continue`. The next
-session runs the approved fix commands first, before the halted stage. Approved for this run on the
+session runs the approved fix commands first, before the halted stage, unless the cause is already
+gone (*A session that starts on a halt*). Approved for this run on the
 platform, they are allowed in the session Continue starts; one still refused halts again with the
 same object. Without `commands` in the schema the object goes without it and the sentence alone
 names them.
@@ -109,10 +110,12 @@ snapshot>, "waitsOn": [ { "clone": <its directory>, "commit": <its HEAD>, "paths
 ## A session that starts on a halt
 
 A session whose ledger holds `halted` checks it first, before *Resume*, before the plan or a TRD is
-read. A halt with `commands` runs them first, in order — approved, they are allowed now; one still
-refused halts again with the same object — then checks its cause again (`check-local-deps.js`
-for a machine that cannot build): gone, the halt is lifted (step 4); still there, it is a new halt
-from what this session read. Any other halt:
+read. A halt with `commands` checks its cause first (`check-local-deps.js` for a machine that
+cannot build, else the command that failed): gone — lifted another way, by a member's terminal or
+another run — the halt is lifted (step 4) and its commands are not run. Still there, it runs them,
+in order — approved, they are allowed now; one still refused halts again with the same object —
+then checks the cause again: gone, the halt is lifted; still there, it is a new halt from what
+this session read. Any other halt:
 1. For each `waitsOn` entry: `git diff --name-only <commit> -- <paths>` and `git status
    --porcelain -- <paths>`, with `-C <clone>` for a clone other than the session's own, the only
    form the platform allows. A printed path means a document changed.

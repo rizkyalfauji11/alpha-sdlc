@@ -33,7 +33,13 @@
       "fixed": 1,
       "wontFix": 0,
       "deferred": 0
-    }
+    },
+    "classAudits": [
+      {
+        "bug": "B1",
+        "summary": "Every share endpoint checks membership after the write, so a share to a non-member fails with 500 instead of 403."
+      }
+    ]
   },
   "sessionEnded": true
 }

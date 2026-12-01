@@ -21,13 +21,14 @@ where this file says otherwise. Six optional fields go beyond setup's report: `t
 - **Questions** — the triage, one per bug
 - **Decisions on stdin**
 - **Auto-run**
-- **The end** — `testingComplete` and `testingResult`, and the re-test
+- **The end** — `testingComplete` and `testingResult` with its `classAudits`, and the re-test
 
 ## Version
 
 This guide ships in alpha-sdlc **0.56.0**, the minimum version the platform accepts for Start
 testing and Continue testing, `halted` as an object and its `commands` included. `testingResult`
-needs **0.57.0**: an older plugin sends `testingComplete` without it. `pluginVersion` is the
+needs **0.57.0**: an older plugin sends `testingComplete` without it. Its `classAudits` needs
+**0.59.0**: an older plugin sends `testingResult` without it. `pluginVersion` is the
 `version` in the plugin root's `.claude-plugin/plugin.json` (two levels above this skill's base
 directory), read once per session.
 
@@ -296,14 +297,22 @@ covered. That report is the session's last, so it carries `sessionEnded: true`; 
 `halted`.
 
 **`testingResult`** — sent on the report that sends `testingComplete`, and on no other, under
-auto-run too: `{ "done": <boolean>, "bugs": { "toFix", "fixed", "wontFix", "deferred" } }`, each
-count an integer of 0 or more. It is the line `node <plugin root>/scripts/check-feature-done.js
-<feature dir> <name> --result` prints, copied as it is, never counted by hand: `done` is whether the
-script exits 0; the counts are read from the test plan's *Bugs found* table after the triage is
-written — `toFix` triaged `yes` and not `fixed`, `fixed` its Status `fixed` (re-verified),
-`wontFix` and `deferred` its Status or its triage. It tells the platform a completion that hands
-bugs to `do-fixing` (`toFix` above 0, `done` false) from one that finishes testing (`done` true),
-and gives the finish card its counts.
+auto-run too: `{ "done": <boolean>, "bugs": { "toFix", "fixed", "wontFix", "deferred" },
+"classAudits": [ { "bug", "summary" } ] }`, each count an integer of 0 or more. It is the line
+`node <plugin root>/scripts/check-feature-done.js <feature dir> <name> --result` prints, copied as
+it is, never counted by hand: `done` is whether the script exits 0; the counts are read from the
+test plan's *Bugs found* table after the triage is written — `toFix` triaged `yes` and not `fixed`,
+`fixed` its Status `fixed` (re-verified), `wontFix` and `deferred` its Status or its triage. It
+tells the platform a completion that hands bugs to `do-fixing` (`toFix` above 0, `done` false) from
+one that finishes testing (`done` true), and gives the finish card its counts.
+
+**`classAudits`** — every class audit a fix recommended during the loop, in the table's order: one
+item per *Bugs found* row whose Status holds `class audit recommended — <sentence>`, which the fixing
+run writes when *fix it here and recommend the class audit* is answered
+(`../do-fixing/fixing-run-schema.md` → *Questions*). `bug` is the row's ID (`B3`), `summary` that one
+plain sentence of the class. A struck-through recommendation is not one. Empty, `[]`, when no fix
+recommended an audit; never left out. The finish card lists them, each audit run by
+`do-issue-grooming` from a terminal.
 
 **The re-test.** After a fixing run completes, the platform starts testing again with the same
 command. The session finds every row recorded and a bug `fixed` that the ledger's `reported` holds
