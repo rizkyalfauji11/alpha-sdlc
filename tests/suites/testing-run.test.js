@@ -208,6 +208,27 @@ covers('the re-test: the report back under its next revision, no test re-gated',
   ], '**pass** — the one journey'));
   report('result', 'a test plan with every bug fixed, deferred or won\'t fix and check-feature-done.js exiting 0 yields toFix 0 and done true',
     finished.exitCode === 0 && finished.result && finished.result.done === true && JSON.stringify(finished.result.bugs) === JSON.stringify({ toFix: 0, fixed: 1, wontFix: 1, deferred: 1 }), finished.stdout + finished.stderr);
+  report('result', 'a test plan with no class audit recommended yields classAudits []',
+    finished.result && JSON.stringify(finished.result.classAudits) === '[]', finished.stdout);
+  const THE_CLASS = 'Every share endpoint checks membership after the write, so a share to a non-member fails with 500 instead of 403.';
+  const audited = resultOf('class-audits', plan([
+    ['**B1**', 'a share to a non-member returns 500', 'major', 'API', 'AC-3', '1. POST a share', 'yes 2026-11-26', '1',
+      `**fixed** 2026-11-27 · class audit recommended — ${THE_CLASS}`],
+    ['B2', 'the list repeats a member', 'minor', 'Integration', 'AC-1', '1. share twice', 'yes 2026-11-26', '0', '**fixed** 2026-11-27'],
+    ['B3', 'a tooltip is cut off', 'trivial', 'UI', 'AC-2', '1. hover', 'yes 2026-11-26', '0',
+      '**fixed** 2026-11-27 ~~· class audit recommended — every tooltip clips~~'],
+  ], '**pass** — the one journey'));
+  report('result', 'classAudits holds one {bug, summary} per Bugs found row whose fix recommended the class audit, read from the file',
+    audited.exitCode === 0 && audited.result &&
+    JSON.stringify(audited.result.classAudits) === JSON.stringify([{ bug: 'B1', summary: THE_CLASS }]) &&
+    JSON.stringify(audited.result.bugs) === JSON.stringify({ toFix: 0, fixed: 3, wontFix: 0, deferred: 0 }), audited.stdout + audited.stderr);
+  const stillOpen = resultOf('class-audit-open', plan([
+    ['B1', 'a share to a non-member returns 500', 'major', 'API', 'AC-3', '1. POST a share', 'yes 2026-11-26', '0',
+      `in progress · class audit recommended — ${THE_CLASS}`],
+  ], '**pass** — the one journey'));
+  report('result', 'a recommendation on a bug still being fixed is listed, and the bug stays open',
+    stillOpen.exitCode === 1 && stillOpen.result && stillOpen.result.bugs.toFix === 1 &&
+    JSON.stringify(stillOpen.result.classAudits) === JSON.stringify([{ bug: 'B1', summary: THE_CLASS }]), stillOpen.stdout);
   const blocked = resultOf('blocked', plan([], '**blocked** — the stack would not boot'));
   report('result', 'done follows the script: Boot & Smoke blocked with no bug is done false', blocked.exitCode === 1 && blocked.result && blocked.result.done === false, blocked.stdout);
   const plain = runScript('check-feature-done.js', [projectFixture('result-plain', { 'test-plan-backend.md': plan([], '**pass** — the one journey') }), 'backend']);
@@ -219,7 +240,11 @@ covers('the re-test: the report back under its next revision, no test re-gated',
   report('checker', 'catches testingComplete sent without testingResult',
     caught(swap(step, '09-testing-complete.json', (sent) => { const { testingResult: _result, ...rest } = sent; return rest; }), 'carries testingResult'));
   report('checker', 'catches testingResult on a report that does not send testingComplete',
-    caught(swap(step, '08-report-gate.json', (sent) => ({ ...sent, testingResult: { done: false, bugs: { toFix: 1, fixed: 0, wontFix: 0, deferred: 0 } } })), 'only on the report that sends testingComplete'));
+    caught(swap(step, '08-report-gate.json', (sent) => ({ ...sent, testingResult: { done: false, bugs: { toFix: 1, fixed: 0, wontFix: 0, deferred: 0 }, classAudits: [] } })), 'only on the report that sends testingComplete'));
+  report('checker', 'catches testingResult without classAudits',
+    caught(swap(step, '09-testing-complete.json', (sent) => { const { classAudits: _audits, ...rest } = sent.testingResult; return { ...sent, testingResult: rest }; }), 'is {done: boolean, bugs, classAudits}'));
+  report('checker', 'catches a classAudits item without its summary',
+    caught(swap(step, '09-testing-complete.json', (sent) => ({ ...sent, testingResult: { ...sent.testingResult, classAudits: [{ bug: 'B1', summary: '' }] } })), 'classAudits are [{bug, summary}]'));
   report('checker', 'catches a testingResult count that is not a whole number',
     caught(swap(step, '09-testing-complete.json', (sent) => ({ ...sent, testingResult: { ...sent.testingResult, bugs: { ...sent.testingResult.bugs, toFix: -1 } } })), 'integer of 0 or more'));
   report('checker', 'catches a testingResult done with a bug still to fix',
@@ -227,6 +252,9 @@ covers('the re-test: the report back under its next revision, no test re-gated',
   const fixtureResults = every.filter(({ report: sent }) => sent.testingComplete === true).map(({ report: sent }) => sent.testingResult);
   report('fixtures', 'every testingComplete fixture carries testingResult — one handing bugs to do-fixing, one done',
     fixtureResults.every(Boolean) && fixtureResults.some((result) => result.bugs.toFix > 0 && !result.done) && fixtureResults.some((result) => result.done && result.bugs.toFix === 0));
+  report('fixtures', 'one testingComplete fixture lists a class audit, the others an empty classAudits',
+    fixtureResults.some((result) => result.classAudits.length === 1 && result.classAudits[0].bug === 'B1') &&
+    fixtureResults.some((result) => Array.isArray(result.classAudits) && result.classAudits.length === 0));
   const guide = fs.readFileSync(GUIDE, 'utf8').replace(/\s+/g, ' ');
   report('guide', 'the guide lists testingResult among its optional fields and sends it with testingComplete only, from check-feature-done.js --result',
     /Six optional fields go beyond setup's report: `testingComplete`, `testingResult` and `autoDecisions`/.test(guide) &&
@@ -234,6 +262,14 @@ covers('the re-test: the report back under its next revision, no test re-gated',
     /check-feature-done\.js <feature dir> <name> --result`/.test(guide) && /`testingResult` needs \*\*0\.57\.0\*\*/.test(guide));
   const readme = fs.readFileSync(path.join(pluginRoot, 'README.md'), 'utf8');
   report('version', 'the release notes publish testingResult\'s minimum', readme.includes('From 0.57.0 a testing run'));
+  report('guide', 'The end documents classAudits: one {bug, summary} per Bugs found row whose fix recommended the class audit, from --result, [] when none',
+    /\*\*`classAudits`\*\* — every class audit a fix recommended during the loop/.test(guide) &&
+    /Status holds `class audit recommended — <sentence>`/.test(guide) && /Empty, `\[\]`, when no fix recommended an audit; never left out/.test(guide) &&
+    /Its `classAudits` needs \*\*0\.59\.0\*\*/.test(guide));
+  const fixing = fs.readFileSync(path.join(pluginRoot, 'skills', 'do-fixing', 'fixing-run-schema.md'), 'utf8').replace(/\s+/g, ' ');
+  report('guide', 'the fixing guide writes the recommendation into the bug\'s Status cell, kept when it becomes fixed',
+    /writes `class audit recommended — <one plain sentence of the class>` after the state in the bug's \*Bugs found\* Status cell, kept when the state becomes `fixed`/.test(fixing));
+  report('version', 'the release notes publish classAudits\' minimum', readme.includes('From 0.59.0 `testingResult` lists the class audits'));
 }
 
 finish();

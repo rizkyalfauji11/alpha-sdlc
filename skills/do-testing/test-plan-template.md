@@ -89,7 +89,9 @@ blocker if it couldn't boot.
 > **Fix? (user)** records the triage as it is given: `yes`, `no` or `defer`, then the date
 > (`auto <date>` under auto-run); `no` / `defer` set Status to `won't fix` / `deferred`.
 > **Attempts** starts at 0; `do-fixing` adds 1 on every failed re-verification and stops at 3
-> (three strikes). Status stays the last column — `check-feature-done.js` reads it.
+> (three strikes). Status stays the last column — `check-feature-done.js` reads it. A fix that
+> recommends the class audit adds `· class audit recommended — <one plain sentence of the class>`
+> after the state, and every later state keeps it: `fixed 2026-12-02 · class audit recommended — …`.
 
 | # | Bug | Severity | Level | AC | Repro steps | Fix? (user) | Attempts | Status |
 |---|-----|----------|-------|----|-------------|-------------|----------|--------|

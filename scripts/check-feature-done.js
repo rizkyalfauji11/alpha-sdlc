@@ -75,6 +75,24 @@ function bugCounts(lines) {
   return counts;
 }
 
+const CLASS_AUDIT = /\bclass audit recommended\s+—\s+(.+)$/i;
+
+function classAudits(lines) {
+  const start = lines.findIndex((line) => /^##\s+Bugs found/i.test(line));
+  if (start === -1) return [];
+  const audits = [];
+  for (const line of lines.slice(start + 1)) {
+    if (/^##\s/.test(line)) break;
+    if (!/^\|/.test(line) || /^\|\s*:?-{3}/.test(line) || /^\|\s*#\s*\|/.test(line)) continue;
+    const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
+    if (!cells.length || /^none\b/i.test(cells.join(' '))) continue;
+    const recorded = withoutStrikethrough(cells[cells.length - 1]).replace(/\*/g, '').match(CLASS_AUDIT);
+    const summary = recorded ? recorded[1].trim() : '';
+    if (summary) audits.push({ bug: cells[0].replace(/\*/g, '').trim(), summary });
+  }
+  return audits;
+}
+
 function featureStatus(featureDirectory, platform) {
   const testPlanPath = path.join(featureDirectory, `test-plan-${platform}.md`);
   let text;
@@ -107,7 +125,8 @@ function featureStatus(featureDirectory, platform) {
   const debtSummary = debt
     ? reportLines(debt.balance).pop() + (debt.gated ? '' : ' — not gated: the plan has no *Debt in the footprint* section (planned before the debt rule)')
     : null;
-  return { done: reasons.length === 0, readable: true, reasons, debtSummary, debtGated: Boolean(debt && debt.gated), bugs: bugCounts(lines) };
+  return { done: reasons.length === 0, readable: true, reasons, debtSummary, debtGated: Boolean(debt && debt.gated), bugs: bugCounts(lines),
+    classAudits: classAudits(lines) };
 }
 
 function profileRootOf(featureDirectory) {
@@ -130,7 +149,7 @@ function featureDebt(featureDirectory, platform) {
   return { balance, gated: /^##\s+Debt in the footprint\b/m.test(plan) };
 }
 
-module.exports = { featureStatus, bugCounts };
+module.exports = { featureStatus, bugCounts, classAudits };
 
 if (require.main === module) {
   const args = process.argv.slice(2);
@@ -146,7 +165,7 @@ if (require.main === module) {
     process.exit(2);
   }
   if (asResult) {
-    process.stdout.write(JSON.stringify({ done: status.done, bugs: status.bugs }) + '\n');
+    process.stdout.write(JSON.stringify({ done: status.done, bugs: status.bugs, classAudits: status.classAudits }) + '\n');
     process.exit(status.done ? 0 : 1);
   }
   const debtLine = status.debtSummary ? `  ${status.debtSummary}\n` : '';

@@ -11,10 +11,13 @@ const BUG_COUNTS = ['toFix', 'fixed', 'wontFix', 'deferred'];
 
 function resultProblems(result) {
   const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-  if (!isObject(result) || Object.keys(result).sort().join('|') !== 'bugs|done' || typeof result.done !== 'boolean') return ['testingResult is {done: boolean, bugs}'];
+  if (!isObject(result) || Object.keys(result).sort().join('|') !== 'bugs|classAudits|done' || typeof result.done !== 'boolean') return ['testingResult is {done: boolean, bugs, classAudits}'];
   const bugs = result.bugs;
   if (!isObject(bugs) || Object.keys(bugs).sort().join('|') !== [...BUG_COUNTS].sort().join('|') ||
     !BUG_COUNTS.every((name) => Number.isInteger(bugs[name]) && bugs[name] >= 0)) return ["testingResult's bugs are {toFix, fixed, wontFix, deferred}, each an integer of 0 or more"];
+  const isText = (value) => typeof value === 'string' && value.trim() !== '';
+  if (!Array.isArray(result.classAudits) || !result.classAudits.every((audit) => isObject(audit) &&
+    Object.keys(audit).sort().join('|') === 'bug|summary' && isText(audit.bug) && isText(audit.summary))) return ["testingResult's classAudits are [{bug, summary}], each a non-empty string"];
   if (result.done && bugs.toFix > 0) return ['testingResult cannot be done with a bug still to fix'];
   return [];
 }

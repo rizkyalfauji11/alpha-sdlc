@@ -207,7 +207,8 @@ The *Bugs found* table in `test-plan-<platform>.md` is the state — each bug's 
      the user decide about an audit.
   Even when case 3 is confirmed: **fix the reported bug in this run anyway** (the feature's test →
   fix → re-test loop never waits behind a whole-project audit) and raise the class audit as a
-  separate recommendation for the user.
+  separate recommendation for the user, recorded in the bug's Status cell as `class audit
+  recommended — <one plain sentence of the class>` (`test-plan-template.md` → *Bugs found*).
 - **Cross-feature impact — re-verify the consumers, not just the reporter.** When the fix touches a
   **shared entity, its owner's endpoint/contract, or cache wiring**, the blast radius is
   feature-level: run the **impact analysis** in `docs/basics/16-feature-map.md` (reverse dependency

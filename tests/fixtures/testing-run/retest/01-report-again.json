@@ -192,7 +192,7 @@
         {
           "label": "Report",
           "note": "coverage, Boot & Smoke and every bug · fix nothing here",
-          "body": "## Coverage\n\n2 of 2 AC covered and passing\n\n## Boot & Smoke\n\npass — full, on a fresh boot\n\n## Bugs found\n\n| # | Bug | Severity | Status |\n|---|---|---|---|\n| B1 | a share to a non-member returns 500 | major | fixed |",
+          "body": "## Coverage\n\n2 of 2 AC covered and passing\n\n## Boot & Smoke\n\npass — full, on a fresh boot\n\n## Bugs found\n\n| # | Bug | Severity | Status |\n|---|---|---|---|\n| B1 | a share to a non-member returns 500 | major | fixed · class audit recommended — Every share endpoint checks membership after the write, so a share to a non-member fails with 500 instead of 403. |",
           "editable": false
         }
       ]
