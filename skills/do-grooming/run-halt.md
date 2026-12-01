@@ -4,6 +4,13 @@ Read this file in every platform run, as its run-schema guide says: when a sessi
 on work outside the run, and when one starts with `halted` in its run ledger. A terminal session
 never reads it. Each guide names its own cases; this file says what they share.
 
+## Contents
+
+- **When a session halts** — `halted`, `RunHalt`, `commands`, a platform TRD behind its hub
+- **A machine that cannot build** — `check-local-deps.js`, `bootstrapCommands`
+- **The ledger keeps it**
+- **A session that starts on a halt** — approved commands run first
+
 ## When a session halts
 
 A session halts when it ends with no gate and no question open because its next unit waits on work
@@ -70,6 +77,23 @@ only when the consumer's schema lets it be empty — its `units` declares no `mi
 - when the consumer's schema does not declare it. The report is then the same without the field,
   and the ledger keeps the halt all the same.
 
+## A machine that cannot build
+
+A development, testing or fixing run whose build or tests fail because the machine lacks what they
+need — a package reached by a local path, a framework not in git, a toolchain version — runs `node
+<plugin root>/scripts/check-local-deps.js <clone>` before it halts, and its `commands` lift every
+line that prints. Nothing a command does is left to the member:
+- the repository's `bootstrapCommands` (`docs/basics/.alpha-sdlc.json`), when recorded, as they
+  are: they make the whole machine, the clones the script cannot see yet included;
+- otherwise a command per clone it names — `git clone --branch <the CI config's branch> <url>
+  ../<name>` — and per artifact not built, as the CI config makes it, its toolchain installed by a
+  command too. Every clone the CI config makes beside the repository is named, not only those
+  printed: a missing package's own local dependencies are unknown until it is present.
+
+The sentence says what each command does and what it changes beyond the clone — folders beside it,
+an SDK under the home directory. Only a step that needs a password (`sudo`) or a person's account
+is asked of the member, in plain words, beside the commands; the session never says *by hand*.
+
 ## The ledger keeps it
 
 Before the report is sent, the run ledger takes `"halted": { "report": <that report as a full
@@ -85,7 +109,10 @@ snapshot>, "waitsOn": [ { "clone": <its directory>, "commit": <its HEAD>, "paths
 ## A session that starts on a halt
 
 A session whose ledger holds `halted` checks it first, before *Resume*, before the plan or a TRD is
-read:
+read. A halt with `commands` runs them first, in order — approved, they are allowed now; one still
+refused halts again with the same object — then checks its cause again (`check-local-deps.js`
+for a machine that cannot build): gone, the halt is lifted (step 4); still there, it is a new halt
+from what this session read. Any other halt:
 1. For each `waitsOn` entry: `git diff --name-only <commit> -- <paths>` and `git status
    --porcelain -- <paths>`, with `-C <clone>` for a clone other than the session's own, the only
    form the platform allows. A printed path means a document changed.

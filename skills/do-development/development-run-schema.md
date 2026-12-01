@@ -117,7 +117,9 @@ declares `halted` as an object it is `../do-grooming/run-halt.md`'s, its `remedy
 *I'll take it back to grooming* with the rows named, and its `commands` — when the schema declares
 `commands` — for every halt a command on this machine lifts: a command no list holds, and anything
 the machine lacks that a command supplies — a runtime version, a driver, a service that is down or
-runs the wrong code, a database to migrate or seed. **Never hand the member a chore a command does,**
+runs the wrong code, a database to migrate or seed; a build that lacks a local package, an artifact
+not in git or a toolchain is `../do-grooming/run-halt.md` → *A machine that cannot build*. **Never
+hand the member a chore a command does,**
 and a command this session's tools refuse is no reason to: that refusal is what `commands` lifts.
 Name the commands that would do it, exactly as this session would run them from this clone, each
 passing `scripts/check-run-commands.js --entry` (no shell operator; another clone of the feature

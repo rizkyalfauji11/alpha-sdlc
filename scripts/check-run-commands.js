@@ -7,14 +7,16 @@ const USAGE =
   'usage: check-run-commands.js <repo> [--json]\n' +
   '       check-run-commands.js --entry <command> [--json]\n' +
   '  <repo>   reads <repo>/docs/basics/.alpha-sdlc.json: developmentCommands is required, autoRunCommands\n' +
-  '           optional; each list is an array of commands with its date in <key>DecidedAt (or decidedOn.<key>)\n' +
+  '           and bootstrapCommands optional; each list is an array of commands with its date in\n' +
+  '           <key>DecidedAt (or decidedOn.<key>)\n' +
   '  --entry  checks one command before it is offered\n' +
   '  exit 0: every command names its subcommand or target · 1: a command, a list or a date is refused\n' +
   '  (each refusal printed) · 2: the mirror cannot be read\n';
 
 const LISTS = [
   { key: 'developmentCommands', required: true },
-  { key: 'autoRunCommands', required: false },
+  { key: 'autoRunCommands', required: false, absent: 'auto-run runs on developmentCommands alone' },
+  { key: 'bootstrapCommands', required: false, absent: "a halt on a machine that cannot build names a command per missing clone and artifact" },
 ];
 const SHELL_OPERATORS = /[;&|<>`$(){}\n\r\\]/;
 const A_REPOSITORY_SCRIPT = /^\.\/(?!.*(?:^|\/)\.\.(?:\/|$))(?!.*node_modules)[A-Za-z0-9._\/-]+$/;
@@ -67,14 +69,14 @@ function decidedAt(mirror, key) {
 function checkMirror(mirror) {
   const lines = [];
   let refused = false;
-  for (const { key, required } of LISTS) {
+  for (const { key, required, absent } of LISTS) {
     const list = mirror[key];
     if (list === undefined) {
       if (required) {
         refused = true;
         lines.push(`refused: ${key} — not recorded; a do-project-setup refresh records it with the member`);
       } else {
-        lines.push(`none: ${key} — not recorded; auto-run runs on developmentCommands alone`);
+        lines.push(`none: ${key} — not recorded; ${absent}`);
       }
       continue;
     }
