@@ -9,7 +9,7 @@ existing field is filled exactly as before.
 
 - **When to report**
 - **Every question** — evidence, a way out, a reason, `askedAt`, `notes`, `pluginPrompt`, ids
-- **Development commands** — the two lists a development session may run
+- **Development commands** — the lists a development session may run, and the bootstrap
 - **Only what changed**
 - **Doc-12 candidates**
 
@@ -77,11 +77,12 @@ to the same document is `<key>:correction-2`.
 
 ## Development commands
 
-`development-commands` and `auto-run-commands` (`templates/01-overview.md`) are questions with
-`blocks: []`: `options[]` *Record these*, recommended, its `trade` every command one per line, each
-passed by `check-run-commands.js --entry`, and *Record none* (requires a reason; for
-`development-commands` the `why` says the repository then cannot develop on the platform);
-`evidence` the scan's lines each command was read from, with `file:line`. An `other` answer is the
+`development-commands`, `auto-run-commands` and `bootstrap-commands` (`templates/01-overview.md`)
+are questions with `blocks: []`: `options[]` *Record these*, recommended, its `trade` every command
+one per line, each passed by `check-run-commands.js --entry`, and *Record none* (requires a reason;
+for `development-commands` the `why` says the repository then cannot develop on the platform);
+`evidence` the scan's lines each command was read from, with `file:line` — for `bootstrap-commands`,
+`check-local-deps.js`'s output and the CI config's clone and build steps. An `other` answer is the
 list the member typed: each entry is checked the same way, and a refused one is asked again under
 `<key>:correction`, naming the refusal and its named form. The answer is written with its
 `<key>DecidedAt`.

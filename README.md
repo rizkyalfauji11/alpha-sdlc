@@ -821,6 +821,17 @@ finish card's counts without reading labels. The session copies the line `check-
 <feature dir> <platform> --result` prints, never counts by hand
 (`skills/do-testing/testing-run-schema.md` → *The end*).
 
+From 0.58.0 a platform run on a machine that cannot build hands the member commands, not a chore.
+A development, testing or fixing session whose build lacks a local package, a framework not in git
+or a toolchain runs `scripts/check-local-deps.js <clone>` — Xcode local Swift packages,
+`Package.swift` paths and binary targets, `go.mod` replaces, `file:` packages, Gradle included
+builds, `pubspec.yaml` and `Podfile` paths, followed transitively — and its halt's `commands` lift
+every line: the repository's `bootstrapCommands` when recorded, otherwise a clone per sibling the
+CI config makes and a command per artifact. Only a password or an account is the member's. A
+session that starts on a halt with approved commands runs them first and checks the cause again,
+instead of sending the same halt back. Setup decides `bootstrapCommands` at its own gate
+(`skills/do-grooming/run-halt.md` → *A machine that cannot build*).
+
 ## Roadmap
 
 A stand-alone regression/QA track that black-box tests the built app, then deployment and
